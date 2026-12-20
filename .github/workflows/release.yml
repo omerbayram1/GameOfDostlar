@@ -1,0 +1,73 @@
+name: Build and publish Windows update
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish application and updater
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          dotnet publish PUBG-Performance-Toolkit.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=$version -o dist/app
+          dotnet publish Updater/PUBG-Performance-Toolkit.Updater.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=$version -o dist/updater
+          New-Item -ItemType Directory -Force -Path dist/package | Out-Null
+          Copy-Item dist/app/GameOfDOSTLAR.exe dist/package/
+          Copy-Item dist/updater/GameOfDOSTLAR.Updater.exe dist/package/
+          $package = "GameOfDOSTLAR-win-x64.zip"
+          Compress-Archive -Path dist/package/* -DestinationPath "dist/$package"
+          $sha256 = (Get-FileHash "dist/$package" -Algorithm SHA256).Hash.ToLowerInvariant()
+          @{
+            version = $version
+            package = $package
+            sha256 = $sha256
+          } | ConvertTo-Json | Set-Content -Encoding utf8 dist/update-manifest.json
+
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $assets = @(
+            "dist/GameOfDOSTLAR-win-x64.zip",
+            "dist/update-manifest.json"
+          )
+          $release = gh release view $tag --repo $env:GITHUB_REPOSITORY --json isImmutable,assets
+          if ($LASTEXITCODE -eq 0) {
+            $release = $release | ConvertFrom-Json
+            if ($release.isImmutable) {
+              $missing = $assets | Where-Object {
+                $name = Split-Path $_ -Leaf
+                -not ($release.assets | Where-Object { $_.name -eq $name -and $_.state -eq "uploaded" })
+              }
+              if ($missing) {
+                throw "Immutable release $tag is missing required assets: $($missing -join ', '). Publish a new tag."
+              }
+              Write-Host "Immutable release $tag already has the required assets; leaving them unchanged."
+            } else {
+              gh release upload $tag $assets --repo $env:GITHUB_REPOSITORY --clobber
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+          } else {
+            gh release create $tag $assets `
+              --repo $env:GITHUB_REPOSITORY `
+              --title "GameOfDOSTLAR $tag" `
+              --generate-notes
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
