@@ -1,0 +1,292 @@
+﻿<Window x:Class="PUBG_Performance_Toolkit.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:PUBG_Performance_Toolkit"
+        mc:Ignorable="d"
+        Title="GameOfDOSTLAR"
+        Height="900" Width="1040"
+        MinHeight="760" MinWidth="900"
+        Background="#111827"
+        WindowStartupLocation="CenterScreen"
+        Loaded="Window_Loaded">
+    <Window.Resources>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="#1F2937"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="18"/>
+            <Setter Property="Margin" Value="8"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#F9FAFB"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="2*"/>
+            <RowDefinition Height="1.25*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="8,4,8,14">
+            <DockPanel LastChildFill="False">
+                <Button x:Name="UpdateButton" DockPanel.Dock="Right"
+                        Content="Güncellemeleri denetle"
+                        Click="UpdateButton_Click"
+                        Height="36" Padding="12,0" Margin="12,2,0,0"
+                        Background="#374151" Foreground="White"
+                        BorderThickness="0" Cursor="Hand"/>
+                <StackPanel>
+                    <TextBlock Text="GameOfDOSTLAR" FontSize="26" FontWeight="SemiBold"/>
+                    <TextBlock Text="GameLoop 7.1 ve PUBG Mobile performans profili"
+                               Foreground="#9CA3AF" Margin="0,4,0,0"/>
+                    <TextBlock x:Name="VersionText" Text="Sürüm bilgisi yükleniyor"
+                               Foreground="#6B7280" FontSize="11"
+                               Margin="0,3,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </StackPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="1.35*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="SİSTEM" Foreground="#9CA3AF" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="CpuText" Text="CPU: --" FontSize="30" FontWeight="Bold" Margin="0,16,0,4"/>
+                    <TextBlock x:Name="RamText" Text="RAM: --" FontSize="19"/>
+                    <TextBlock x:Name="RamDetailText" Text="Kullanılabilir: --" Foreground="#9CA3AF" Margin="0,8,0,0"/>
+                    <TextBlock Text="WINDOWS GÜÇ PLANI" Foreground="#9CA3AF"
+                               FontWeight="SemiBold" Margin="0,24,0,0"/>
+                    <TextBlock Text="Daha fazla enerji ve ısınma gerektirebilir; FPS artışı garanti değildir."
+                               Foreground="#9CA3AF" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    <Button x:Name="PowerPlanButton" Content="Yüksek performansı aç"
+                            Click="EnablePowerPlan_Click"
+                            Height="36" Margin="0,10,0,0"
+                            Background="#374151" Foreground="White"
+                            BorderThickness="0" Cursor="Hand"/>
+                    <Button x:Name="RestorePowerPlanButton" Content="Önceki planı geri yükle"
+                            Click="RestorePowerPlan_Click"
+                            Height="36" Margin="0,6,0,0"
+                            Background="#374151" Foreground="White"
+                            BorderThickness="0" Cursor="Hand"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="GAMELOOP DURUMU" Foreground="#9CA3AF" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="GameStatusText" Text="GameLoop bulunamadı" FontSize="21" FontWeight="Bold" Margin="0,16,0,8"/>
+                    <TextBlock x:Name="GameDetailText" Text="GameLoop işlemi bekleniyor"
+                               Foreground="#9CA3AF" TextWrapping="Wrap"/>
+                    <TextBlock Text="PUBG MOBILE" Foreground="#9CA3AF"
+                               FontWeight="SemiBold" Margin="0,14,0,0"/>
+                    <TextBlock x:Name="PubgStatusText"
+                               Text="Oyun aranıyor..."
+                               FontSize="18" FontWeight="Bold" Margin="0,4,0,0"/>
+                    <TextBlock x:Name="PubgDetailText"
+                               Text="GameLoop emülatörü bekleniyor"
+                               Foreground="#9CA3AF" TextWrapping="Wrap"
+                               Margin="0,4,0,0"/>
+                    <TextBlock x:Name="PriorityStatusText"
+                               Text="GameLoop/PUBG süreçleri bekleniyor"
+                               Foreground="#9CA3AF" TextWrapping="Wrap"
+                               Margin="0,8,0,0"/>
+                    <TextBlock x:Name="GpuText" Text="GPU: --"
+                               Margin="0,16,0,0" TextWrapping="Wrap"/>
+                    <Button Content="GameLoop'u Aç / Konum Seç"
+                            Click="LaunchGameLoop_Click"
+                            Height="38" Margin="0,16,0,0"
+                            Background="#2563EB" Foreground="White"
+                            BorderThickness="0" Cursor="Hand"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="ÖNERİLER" Foreground="#9CA3AF" FontWeight="SemiBold"/>
+                    <ScrollViewer Grid.Row="1" Margin="0,12,0,8" VerticalScrollBarVisibility="Auto">
+                        <TextBlock x:Name="RecommendationsText"
+                                   Text="Analiz başlatılıyor..."
+                                   TextWrapping="Wrap"
+                                   LineHeight="26"/>
+                    </ScrollViewer>
+                    <Button x:Name="AnalyzeButton" Grid.Row="2"
+                            Content="Analizi Yenile"
+                            Height="42" Margin="0,8,0,0"
+                            Background="#2563EB" Foreground="White"
+                            BorderThickness="0" Cursor="Hand"
+                            Click="AnalyzeButton_Click"/>
+                    <Button x:Name="BenchmarkButton" Grid.Row="3"
+                            Content="30 sn performans testi ve raporu"
+                            Height="36" Margin="0,8,0,0"
+                            Background="#374151" Foreground="White"
+                            BorderThickness="0" Cursor="Hand"
+                            Click="BenchmarkButton_Click"/>
+                    <Button Grid.Row="4" Content="Bilgisayar sağlık kontrolü"
+                            Height="36" Margin="0,8,0,0"
+                            Background="#374151" Foreground="White"
+                            BorderThickness="0" Cursor="Hand"
+                            Click="HealthCheckButton_Click"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="8,4,8,8">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="1.5*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,18,0">
+                    <TextBlock Text="GAMELOOP 7.1 • PUBG MOBILE"
+                               Foreground="#9CA3AF" FontWeight="SemiBold"/>
+                    <TextBlock Text="Akıcı oyun için başlangıç profili"
+                               FontSize="19" FontWeight="SemiBold" Margin="0,8,0,6"/>
+                    <TextBlock Text="Çözünürlük, DPI, grafik ve FPS seçeneklerini belirleyin; ayarlar GameLoop açılmadan önce uygulanır."
+                               Foreground="#9CA3AF" TextWrapping="Wrap"/>
+                    <ComboBox x:Name="ProfileComboBox" SelectedIndex="0"
+                              Margin="0,12,0,0" Height="32">
+                        <ComboBoxItem Content="Donanıma göre otomatik"/>
+                        <ComboBoxItem Content="Akıcı / FPS öncelikli"/>
+                        <ComboBoxItem Content="Dengeli"/>
+                        <ComboBoxItem Content="Görsel kalite öncelikli"/>
+                    </ComboBox>
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,6,6">
+                            <TextBlock Text="Çözünürlük / tablet"/>
+                            <ComboBox x:Name="ResolutionComboBox" Height="32"
+                                      SelectedIndex="1">
+                                <ComboBoxItem Content="1280 × 720 • HD" Tag="1280x720"/>
+                                <ComboBoxItem Content="1600 × 900 • Geniş" Tag="1600x900"/>
+                                <ComboBoxItem Content="1600 × 1200 • Tablet 4:3" Tag="1600x1200"/>
+                                <ComboBoxItem Content="1920 × 1080 • FHD" Tag="1920x1080"/>
+                                <ComboBoxItem Content="1920 × 1440 • Tablet 4:3" Tag="1920x1440"/>
+                                <ComboBoxItem Content="2560 × 1440 • QHD" Tag="2560x1440"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="6,0,0,6">
+                            <TextBlock Text="Ekran DPI"/>
+                            <ComboBox x:Name="DpiComboBox" Height="32"
+                                      SelectedIndex="1">
+                                <ComboBoxItem Content="120 DPI" Tag="120"/>
+                                <ComboBoxItem Content="160 DPI" Tag="160"/>
+                                <ComboBoxItem Content="240 DPI" Tag="240"/>
+                                <ComboBoxItem Content="320 DPI" Tag="320"/>
+                                <ComboBoxItem Content="400 DPI" Tag="400"/>
+                                <ComboBoxItem Content="480 DPI" Tag="480"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,6,6,0">
+                            <TextBlock Text="Grafik kalitesi"/>
+                            <ComboBox x:Name="GraphicsComboBox" Height="32"
+                                      SelectedIndex="0">
+                                <ComboBoxItem Content="Akıcı (Smooth)" Tag="0"/>
+                                <ComboBoxItem Content="Dengeli (Balanced)" Tag="1"/>
+                                <ComboBoxItem Content="HD" Tag="2"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="6,6,0,0">
+                            <TextBlock Text="FPS hedefi"/>
+                            <ComboBox x:Name="FpsComboBox" Height="32"
+                                      SelectedIndex="2">
+                                <ComboBoxItem Content="Oyun varsayılanı" Tag="0"/>
+                                <ComboBoxItem Content="30 FPS" Tag="30"/>
+                                <ComboBoxItem Content="40 FPS" Tag="40"/>
+                                <ComboBoxItem Content="60 FPS" Tag="60"/>
+                                <ComboBoxItem Content="90 FPS*" Tag="90"/>
+                                <ComboBoxItem Content="120 FPS*" Tag="120"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+                    <Button Content="Ayarları uygula ve PUBG Mobile'ı aç"
+                            Click="ApplyProfileAndLaunch_Click"
+                            Height="38" Margin="0,10,0,0"
+                            Background="#2563EB" Foreground="White"
+                            BorderThickness="0" Cursor="Hand"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
+                        <Button Content="Seçili yedeği geri yükle"
+                                Click="RestoreProfile_Click"
+                                Height="34" Padding="10,0"
+                                Background="#374151" Foreground="White"
+                                BorderThickness="0" Cursor="Hand"/>
+                        <Button Content="Profili göster"
+                                Click="ShowProfile_Click"
+                                Height="34" Padding="10,0" Margin="7,0,0,0"
+                                Background="#374151" Foreground="White"
+                                BorderThickness="0" Cursor="Hand"/>
+                    </StackPanel>
+                    <TextBlock Text="GameLoop ayar yedekleri (GameLoop kapalıyken)"
+                               FontWeight="SemiBold" Margin="0,12,0,4"/>
+                    <ComboBox x:Name="BackupComboBox" Height="32"
+                              DisplayMemberPath="Label"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <Button Content="Şimdi yedek al"
+                                Click="CreateBackup_Click"
+                                Height="32" Padding="10,0"
+                                Background="#374151" Foreground="White"
+                                BorderThickness="0" Cursor="Hand"/>
+                        <Button Content="Yedekleri yenile"
+                                Click="RefreshBackups_Click"
+                                Height="32" Padding="10,0" Margin="7,0,0,0"
+                                Background="#374151" Foreground="White"
+                                BorderThickness="0" Cursor="Hand"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <TextBlock x:Name="GameLoopSettingsText"
+                           Text="GameLoop motoru: Smart Mode; sorun olursa DirectX+ ve OpenGL+ seçeneklerini ayrı ayrı deneyin.&#10;Performans: 4 CPU çekirdeği ve 4096 MB bellekle başlayın; 8 GB toplam RAM'den azsa 2048 MB seçin.&#10;Ekran: 1280×720, DPI 160; daha yüksek çözünürlüğü sisteminiz akıcı çalışıyorsa deneyin.&#10;PUBG Mobile: Grafikler Smooth, kare hızı Extreme (60 FPS) seçeneği sunuluyorsa. Gölgeler kapalı, otomatik grafik ayarı kapalı.&#10;90/120 FPS yalnızca oyun menüsünde sunuluyor ve ekranınız destekliyorsa seçin; ısınma veya takılma olursa 60 FPS'e dönün."
+                           TextWrapping="Wrap" LineHeight="24"
+                           VerticalAlignment="Center"/>
+                    <TextBlock Text="* 90/120 FPS GameLoop, oyun sürümü ve cihaz tarafından sınırlandırılabilir; seçim değeri FPS garantisi değildir."
+                               Foreground="#FBBF24" TextWrapping="Wrap"
+                               Margin="0,12,0,0"/>
+                    <Button x:Name="FindGameLoopSettingsButton"
+                            Content="GameLoop ayarlarını otomatik bul"
+                            Click="FindGameLoopSettings_Click"
+                            Height="34" Margin="0,12,0,0"
+                            HorizontalAlignment="Left"
+                            Background="#374151" Foreground="White"
+                            BorderThickness="0" Cursor="Hand"/>
+                    <ScrollViewer MaxHeight="70" Margin="0,6,0,0"
+                                  VerticalScrollBarVisibility="Auto">
+                        <TextBlock x:Name="ConfigDiscoveryText"
+                                   Text="GameLoop ayar konumları henüz taranmadı."
+                                   Foreground="#9CA3AF" FontSize="11"
+                                   TextWrapping="Wrap"/>
+                    </ScrollViewer>
+                </StackPanel>
+            </Grid>
+            </ScrollViewer>
+        </Border>
+
+        <TextBlock Grid.Row="3" x:Name="FooterText"
+                   Text="İzleme aktif"
+                   Foreground="#6B7280" Margin="8,10,8,2"
+                   FontSize="12"/>
+    </Grid>
+</Window>
